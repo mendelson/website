@@ -100,7 +100,8 @@ and consent is checked in one place. No raw `gtag('event', …)` scattered aroun
 ## Shared event taxonomy (tool-agnostic)
 
 `snake_case` names; small, **non-PII** parameter sets (never log full search
-strings, emails, or `trackId`/`user` values — see the privacy rules below).
+strings (apps site excepted), emails, or `trackId`/`user` values — see the
+privacy rules below).
 
 ### Universal — every site
 
@@ -156,7 +157,7 @@ Mechanics and the measured numbers: the *Tracked short links* section of
 Keep the existing ten events (rename only for schema consistency where noted),
 route them through the helper, and add the universal set. Key conversion:
 **`ciq_click`** (Connect IQ store). Existing: `payment_method_click`,
-`featured_slide_view`, `search` (log `query_length`, not the query),
+`featured_slide_view`, `search` (`search_term`, the exception in privacy rule 3),
 `card_click`, `ciq_click`, `app_version_click`, `tooltip_open`, `contact_click`,
 `scroll_depth`, `featured_cta_click`. Add: `nav_click` `{target}`,
 `site_switch_click`, `language_change`. Tracker sub-apps: `track_submit`
@@ -322,6 +323,9 @@ Code cannot do any of these, and the data they unlock does not backfill:
    (`query_length`, `host`, `country`, `percent`) — enforce this in the helper.
    Google Signals does not change this: it adds Google's own aggregate
    estimates, and nothing a visitor enters here is ever sent.
+   **Exception (owner's decision, 2026-12-23):** the apps site, `/v2/` included,
+   sends the search text as `search_term`, to know what people look for. The
+   hub and run keep the rule.
 4. IP anonymization is on by default in GA4. **Google Signals is ON as of
    2026-09-14**, which is the "separately justified and disclosed" case this
    line always allowed for: justified by wanting audience demographics,
@@ -414,8 +418,8 @@ same client id — 23 checks, no hit ever leaving the machine.
 - [ ] Cross-domain: a hub → run/apps click is one session (funnel works).
 - [ ] Consent: pre-accept = cookieless pings only; decline stays cookieless;
       accept sets cookies. Banner persists the choice.
-- [ ] PII audit: inspect outgoing hits — no query text, emails, ids, or full
-      URLs. `registration_click` / `ciq_click` conversions register.
+- [ ] PII audit: inspect outgoing hits — no query text (apps site excepted),
+      emails, ids, or full URLs. `registration_click` / `ciq_click` conversions register.
 
 ### Phase 7 — one family stream + demographics (2026-09-14)
 - [x] All three sites configure `G-0MHS4QK452`; the hub's id has one definition
