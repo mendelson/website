@@ -169,10 +169,23 @@ route them through the helper, and add the universal set. Key conversion:
 | `search` | `query_length` | never the query text |
 | `filter_change` | `filter_type` (distance/state/source), `value` | the core interaction |
 | `card_expand` | `event_id` | opaque id only |
-| `registration_click` | `source`, `host` | **key conversion** — the `btn-inscricao` outbound |
-| `source_button_click` | `source` | which fonte the user picked |
+| `registration_click` | `race_source`, `host` | **key conversion** — the `btn-inscricao` outbound; `race_source` is the race portal's name (it was called `source` until 2026-12-23, see the reserved names below) |
+| `source_button_click` | `race_source` | which fonte the user picked — folded into `registration_click` |
 | `geo_detect` | `method`, `country` | IP-geo pipeline outcome (country only) |
 | `gallery_view` | — | on `/gallery` |
+
+### Never name a parameter `source`, `medium` or `campaign`
+
+GA4 reads those names on **any** event as the visit's traffic source, not as a
+detail of that event. Until 2026-12-23 the run site sent the race portal's name
+as `source` in `registration_click`, so visits were filed as if Ticket Sports,
+Central da Corrida and others had sent them. It reached the apps reports too
+(19 of 229 visits in the 28 days to 2026-12-21), because the three sites share
+one property. Use a name that says what the value is, such as `race_source`.
+A *value* called `source` (the run site's `filter_type`) is harmless.
+
+Visits recorded before the rename keep the wrong origin: GA4 does not rewrite
+the past, so reports over earlier periods still list the portals.
 
 ## What GA4 collects by itself, and what we send
 
