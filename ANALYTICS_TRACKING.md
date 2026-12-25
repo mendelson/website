@@ -163,6 +163,28 @@ route them through the helper, and add the universal set. Key conversion:
 `site_switch_click`, `language_change`. Tracker sub-apps: `track_submit`
 `{has_trackid: bool}` (never the id itself).
 
+#### The A/B test: current site or `/v2/` (since 2026-12-25)
+
+Each visitor of the apps site is drawn once into one version and keeps it. On top
+of each version's own events, both send the same `ab_*` set from the same file
+(`assets/js/ab.js`), so the two are measured with one ruler:
+
+| Event | Params | Fires when |
+|---|---|---|
+| `ab_view` | `content_type` (`drawn` / `kept`) | a version is shown |
+| `ab_store` | `content_id` (app), `method` (`kiezelpay` / `garmin_pay` / `free` / `other_version`), `link_id` (place on the page), `link_url`, `link_domain`, `level` (band of seconds until then), `percent_scrolled`, `seconds`, `clicks`, `opens` | **key conversion**: an app is opened in the store |
+| `ab_click` | `content_type`, `content_id`, `link_id`, `link_url`, `method`, `seconds`, `clicks` | anything is pressed |
+| `ab_app_view` | `content_id` (app), `link_id`, `seconds` | an app stayed on screen for a whole second |
+| `ab_scroll` | `percent_scrolled`, `content_id` (same number) | a depth is reached |
+| `ab_time` | `content_id` (seconds), `seconds`, `percent_scrolled` | a time on the site is reached |
+| `ab_search` | `search_term` (the exception in privacy rule 3), `content_type` (`found` / `nothing_found`), `seconds` | typing stops |
+
+Every one of them carries `content_group` (`current` or `v2`) and `group_id` (the
+test's name; `preview` for a version opened by address, which never counts).
+These are names GA4 already has a dimension for, so the test costs none of the
+50 custom ones. Any later A/B test on the family should reuse this set with a
+new `group_id`. Step by step: "The A/B test" in the apps-website README.
+
 ### Run (`corridas`) — all new
 
 | Event | Params | Note |
@@ -177,8 +199,10 @@ route them through the helper, and add the universal set. Key conversion:
 
 ### Never name a parameter `source`, `medium` or `campaign`
 
-GA4 reads those names on **any** event as the visit's traffic source, not as a
-detail of that event. Until 2026-12-23 the run site sent the race portal's name
+GA4 reads `source` on **any** event as the visit's traffic source, not as a
+detail of that event. That one was measured, below. `medium` and `campaign` are
+the same family of fields and are kept out as a precaution; nobody tested them
+here. Until 2026-12-23 the run site sent the race portal's name
 as `source` in `registration_click`, so visits were filed as if Ticket Sports,
 Central da Corrida and others had sent them. It reached the apps reports too
 (19 of 229 visits in the 28 days to 2026-12-21), because the three sites share
@@ -187,6 +211,16 @@ A *value* called `source` (the run site's `filter_type`) is harmless.
 
 Visits recorded before the rename keep the wrong origin: GA4 does not rewrite
 the past, so reports over earlier periods still list the portals.
+
+### Google's script drops events sent in a burst
+
+It accepts about 20 events at once and then about five a second, for the whole
+page. What goes over is dropped with no error, and `dataLayer` still shows it.
+Measured on 2026-12-25: the apps site's own burst while scrolling fast took the
+room of two A/B events. So whatever a page notices by itself (depth, time, cards
+in view) waits its turn in the `ab_*` file, and clicks and store openings go at
+once. Google's script also holds an event for up to five seconds to send several
+together, so an event is only missing when it is still absent after that.
 
 ## What GA4 collects by itself, and what we send
 
