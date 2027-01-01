@@ -478,11 +478,28 @@ and removed).
 | Surfaces | `#1d1a16` | `#1a1a1a` / `#242424` (run) / `#444` buttons (apps) |
 | Border / muted | `--line` token | `#333` / `#9a9a9a` |
 | Fonts | IBM Plex Serif / Sans / Mono | same |
-| Brand mark | staircase (currentColor SVG; raster favicon = user's exact image) | apps: staircase favicon set · run: shoe mascot + animated SVG favicon (artwork keeps its own colors) |
+| Brand mark | staircase (currentColor SVG; raster favicon = user's exact image) | the same staircase favicon set on both (run since 2026-09-14, corridas PR #1267: the shoe stays in the gallery, no longer in the browser tab) |
 | Chrome | brand bar (mark + 🌐 globe + switcher, **no URL wordmark**) + structured footer | apps: static brand bar (mark + switcher, no wordmark) · run: switcher inside the app header (**no separate brand bar**) |
 | Language selector | 🌐 globe dropdown (family standard) | 🌐 (already native to both) |
 | Footer copyright | `© <year> M. Mendelson` | same (no product name) |
 | Family navigation | always same-tab | always same-tab |
+
+### Favicon: no site without it (owner, 2026-12-30)
+
+Every page of every site shows the staircase in the browser. The five files are
+the same everywhere (`favicon.ico` and `favicon-{32,180,192,512}.png`): copy them,
+never redraw them. A page carries four lines (the `.ico` with `sizes="any"`, the
+32 and the 192 as `icon`, the 180 as `apple-touch-icon`), and every host also
+answers `/favicon.ico`, which is what a browser asks for on a page without lines.
+
+| Site | Where the lines come from | What fails without them |
+|---|---|---|
+| mmendelson.com | `templates/base.html`; the redirects use `/favicon.ico` | `tools/check_build.py`, which the deploy runs |
+| apps.mmendelson.com | the page or its generator | `scripts/check-favicons.js`, which every generator runs |
+| run.mmendelson.com | `scripts/templates/shell.html` and the root template in `scripts/generate_shells.py`; `web/gallery/index.html` has its own | nothing yet: add it to `tests/` along with the next change there, its checks take minutes of CI |
+| api.mmendelson.com | no lines: the server answers `/favicon.ico` | `tests/test_openapi.py` in strava-backend |
+
+A new site or a new server starts with this.
 
 ## Plan-vs-results audit (Phase 4 close-out)
 

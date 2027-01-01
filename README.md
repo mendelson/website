@@ -52,7 +52,7 @@ claiming one URL, and a tracked short link that has lost its measurement —
 that last one is the failure nobody would notice, because the link keeps
 redirecting perfectly while reporting nothing. It also fails while
 `SHORT_LINK_COUNTER_URL` or the deploy's `SCRIPT_ID` pin is still a
-placeholder. Each check prints a count and a count of zero fails.
+placeholder, and on a page without its browser icon. Each check prints a count and a count of zero fails.
 
 ## Editing content
 

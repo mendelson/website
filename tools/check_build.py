@@ -23,7 +23,8 @@ only place the failures below are visible:
   * consent wiring that has quietly regressed — the family cookie helpers, the
     banner-version gate, the banner's own disclosure of the demographic
     signals, and its link to the policy.  Each of those has been broken here
-    at least once, and none of them show up as a visible defect.
+    at least once, and none of them show up as a visible defect;
+  * a page without its icon lines, or a missing icon file.
 
 Every check reports a COUNT and a zero count fails: a checker that silently
 checked nothing is the worst possible pass.
@@ -190,7 +191,31 @@ def main():
         check("short link {} ignores the banner version".format(src),
               "mm_consent_v" in html)
 
-    # 6. The registries must not fight over the same output path.
+    # 6. No page without its icon in the browser (owner, 2026-12-30).  The
+    # pages declare the family's four lines; the redirect stubs declare none
+    # and rely on /favicon.ico at the root, so that file has to ship too.
+    icon_pages = 0
+    for path in [build.out_path_for(u) for _, u, *_ in build.PAGES] + [os.path.join(build.OUT, "404.html")]:
+        url = "/" + os.path.relpath(path, build.OUT)
+        if not os.path.exists(path):
+            failures.append("page {} missing".format(url))
+            continue
+        with open(path, encoding="utf-8") as f:
+            html = f.read()
+        icon_pages += 1
+        for name in ("favicon.ico", "favicon-32.png", "favicon-192.png", "favicon-180.png"):
+            check("page {} has no icon line for {}".format(url, name),
+                  re.search(r'<link rel="(?:icon|apple-touch-icon)"[^>]*href="[^"]*/assets/images/'
+                            + re.escape(name) + '"', html) is not None)
+            check("icon file {} missing".format(name),
+                  os.path.exists(os.path.join(build.OUT, "assets", "images", name)))
+    check("no page checked for its icon", icon_pages > 0)
+    root_icon = os.path.join(build.OUT, "favicon.ico")
+    check("/favicon.ico missing at the root, so the redirects have no icon",
+          os.path.exists(root_icon) and os.path.getsize(root_icon) > 0)
+    print("icons        : {} pages checked, and /favicon.ico".format(icon_pages))
+
+    # 7. The registries must not fight over the same output path.
     urls = [u for _, u, *_ in build.PAGES] + list(build.REDIRECTS) + list(build.TRACKED_SHORT_LINKS)
     dupes = sorted({u for u in urls if urls.count(u) > 1})
     check("two registries claim the same URL", not dupes, ", ".join(dupes))
