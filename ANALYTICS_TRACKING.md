@@ -182,14 +182,18 @@ sends `v2c_*` (list in `v2/README.md` of apps-website). And the three send the s
 |---|---|---|
 | `ab_view` | `content_type` (`drawn`: once per visit / `kept`), `method` (`first` / `return`), `level` (which visit) | a version is shown |
 | `ab_convert` | those of `ab_store` | **key conversion**: the first app opened in the store in a visit |
-| `ab_store` | `content_id` (app), `method` (`kiezelpay` / `garmin_pay` / `free` / `other_version`), `link_id` (place on the page), `link_url`, `link_domain`, `level` (band of seconds until then), `percent_scrolled`, `seconds`, `clicks`, `opens` | an app is opened in the store |
+| `ab_store` | `content_id` (app), `method` (`kiezelpay` / `garmin_pay` / `free` / `other_version`), `link_id` (place on the page), `link_url`, `link_domain`, `content_type` (band of seconds until then), `percent_scrolled`, `seconds`, `clicks`, `opens` | an app is opened in the store |
 | `ab_details` | `content_id` (app), `link_id`, `method` (`button` / `picture`), `seconds`, `clicks` | the details of an app open (B and C) |
 | `ab_details_close` | the same, `content_type` (what came of it, or `nothing`) | they close |
 | `ab_click` | `content_type`, `content_id`, `link_id`, `link_url`, `method`, `seconds`, `clicks` | anything is pressed |
 | `ab_app_view` | `content_id` (app), `link_id`, `seconds` | an app stayed on screen for a whole second |
 | `ab_scroll` | `percent_scrolled`, `content_id` (same number) | a depth is reached |
-| `ab_time` | `content_id` (seconds), `seconds`, `percent_scrolled` | a time on the site is reached |
+| `ab_time` | `content_id` (`5s`, `10s`, `30s`…), `seconds`, `percent_scrolled` | a time on the site is reached |
 | `ab_search` | `search_term` (the exception in privacy rule 3), `content_type` (`found` / `nothing_found`), `seconds` | typing stops |
+
+`level` only takes a number and GA4 drops a `content_id` made only of digits: text in the
+first, or a bare number in the second, arrives as `(not set)`. That is why the band is in
+`content_type` and the time ends in `s` (fixed on 2027-01-01).
 
 All of them carry `character` too: the version of the visit before (`first`, `after_a`,
 `after_b`, `after_c`). These are names GA4 already has a dimension for, so the test costs
